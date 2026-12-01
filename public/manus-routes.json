@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "Northstar home" },
+    { "path": "/shop", "title": "Shop the edit" },
+    { "path": "/category/:slug", "title": "Category results" },
+    { "path": "/product/:id", "title": "Product detail" },
+    { "path": "/wishlist", "title": "Wishlist" },
+    { "path": "/checkout", "title": "Demo checkout" },
+    { "path": "/order-confirmation/:id", "title": "Order confirmation" },
+    { "path": "/research", "title": "Recommendation research lab" },
+    { "path": "/account", "title": "Account dashboard" },
+    { "path": "/orders", "title": "Order history" },
+    { "path": "/login", "title": "Sign in" },
+    { "path": "/register", "title": "Create account" },
+    { "path": "/admin", "title": "Admin dashboard" }
+  ]
+}
