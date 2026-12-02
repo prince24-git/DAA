@@ -1,8 +1,18 @@
 const numberWords = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 
+const tens = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+
 function amountFrom(text) {
+  const k = text.match(/(\d+(?:\.\d+)?)\s*k\b/);
+  if (k) return Math.round(Number(k[1]) * 1000);
   const numeric = text.match(/\d[\d,]*/)?.[0];
   if (numeric) return Number(numeric.replace(/,/g, ""));
+  const spoken = text.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty)(?:[ -](one|two|three|four|five|six|seven|eight|nine))?\s+(thousand|hundred)\b/);
+  if (spoken) {
+    const small = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15 };
+    const base = (tens[spoken[1]] || small[spoken[1]]) + (small[spoken[2]] || 0);
+    return base * (spoken[3] === "thousand" ? 1000 : 100);
+  }
   const word = text.match(/\b(one|two|three|four|five)\b/);
   return word ? numberWords[word[1]] : null;
 }
@@ -35,7 +45,7 @@ export function parseIntent(input) {
   if (/\b(sort|order) (it )?by price(,| )?(low|lowest|cheapest) to (high|highest)\b/.test(text) || /\b(low to high)\b/.test(text)) return { type: "filter", filter: "price-asc" };
   if (/\b(sort|order) (it )?by price(,| )?(high|highest) to (low|lowest)\b/.test(text) || /\b(high to low)\b/.test(text)) return { type: "filter", filter: "price-desc" };
   if (/\b(highest[- ]rated|top rated|best rated)\b/.test(text)) return { type: "filter", filter: "rating" };
-  if (/\b(under|below|less than)\s*\d[\d,]*\s*(rupees?|rs|inr)?\b/.test(text)) return { type: "filter", filter: "price-max", priceMax: amountFrom(text) };
+  if (/\b(under|below|less than|within|upto|up to)\s*(rs\.?|inr|₹)?\s*(\d|(one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty)\b)/.test(text)) return { type: "filter", filter: "price-max", priceMax: amountFrom(text.replace(/.*?\b(under|below|less than|within|upto|up to)\b/, "")) };
 
   const categoryMatch = text.match(/\b(workspace|home|carry|wellbeing|reading|electronics)\b/);
   if (categoryMatch && /\b(category|products?|items?|find|show)\b/.test(text)) return { type: "filter", filter: "category", category: categoryMatch[1] };

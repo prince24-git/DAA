@@ -52,7 +52,7 @@ export async function executeCommand(input, context) {
     if (intent.filter === "category") {
       const category = categoryNames[intent.category];
       if (!category) return { text: "I do not have that category in this catalogue." };
-      context.setFilters((filters) => ({ ...filters, price: "all", rating: "all", availability: "all", sort: "featured" }));
+      context.setFilters((filters) => ({ ...filters, price: "all", rating: "all", availability: "all", sort: "featured", maxPrice: null }));
       context.navigate(`/category/${intent.category}`);
       return { text: `Showing ${category} products.` };
     }
@@ -60,7 +60,7 @@ export async function executeCommand(input, context) {
       const discounted = context.products.filter((product) => product.oldPrice);
       return { text: `${discounted.length} products currently have a previous price shown.`, products: discounted.slice(0, 4) };
     }
-    const filterMap = { "price-asc": { sort: "price-asc" }, "price-desc": { sort: "price-desc" }, rating: { sort: "rating" }, "price-max": { price: intent.priceMax < 1500 ? "under-1500" : intent.priceMax <= 3000 ? "1500-3000" : "over-3000", sort: "price-asc" } };
+    const filterMap = { "price-asc": { sort: "price-asc" }, "price-desc": { sort: "price-desc" }, rating: { sort: "rating" }, "price-max": { price: "all", maxPrice: intent.priceMax, sort: "price-asc" } };
     if (filterMap[intent.filter]) { context.setFilters((filters) => ({ ...filters, ...filterMap[intent.filter] })); context.navigate("/shop"); return { text: intent.filter === "price-max" ? `Showing products under ${money(intent.priceMax)}.` : "I updated the catalogue sorting." }; }
   }
   if (intent.type === "search") {

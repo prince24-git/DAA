@@ -55,9 +55,10 @@ function scoreForProduct(product, query) {
 }
 
 export const api = {
-  async listProducts({ query = "", category = "All", price = "all", rating = "all", availability = "all", sort = "featured" } = {}) {
+  async listProducts({ query = "", category = "All", price = "all", rating = "all", availability = "all", sort = "featured", maxPrice = null } = {}) {
     let items = catalogue().filter((product) => category === "All" || product.category === category);
     if (query.trim()) items = items.filter((product) => scoreForProduct(product, query) > 0);
+    if (maxPrice) items = items.filter((product) => product.price <= Number(maxPrice));
     if (price === "under-1500") items = items.filter((product) => product.price < 1500);
     if (price === "1500-3000") items = items.filter((product) => product.price >= 1500 && product.price <= 3000);
     if (price === "over-3000") items = items.filter((product) => product.price > 3000);

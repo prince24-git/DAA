@@ -1,8 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "./api";
 import { categories, seedProducts } from "./data";
-import VoiceAssistant from "./voice/VoiceAssistant";
 import { buildShoppingMission } from "./mission";
+import VoiceAssistant from "./voice/VoiceAssistant";
 
 const money = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
 const categoryBySlug = (slug) => categories.find((category) => category.slug === slug);
@@ -39,7 +39,7 @@ function App() {
   const [wishlist, setWishlist] = useState(() => api.getWishlist());
   const [recent, setRecent] = useState(() => api.getRecent());
   const [orders, setOrders] = useState(() => api.getOrders());
-  const [filters, setFilters] = useState({ price: "all", rating: "all", availability: "all", sort: "featured" });
+  const [filters, setFilters] = useState({ price: "all", rating: "all", availability: "all", sort: "featured", maxPrice: null });
   const [mobileNav, setMobileNav] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
@@ -390,8 +390,7 @@ function ShoppingMission({ products, onAdd, onProduct }) {
       <textarea id="mission-prompt" rows="2" value={prompt} onChange={(event) => setPrompt(event.target.value)} placeholder="Example: Set up a focused study desk for long coding sessions" />
       <div className="mission-presets" aria-label="Suggested missions">{presets.map((preset) => <button key={preset.label} type="button" className="mission-chip" onClick={() => { setPrompt(preset.prompt); setMission(null); }}>{preset.label} <span>↗</span></button>)}</div>
       <div className="mission-controls">
-        <label className="mission-budget">Maximum budget <span>₹</span><input aria-label="Maximum budget in rupees" type="number" min="1" max="100000" step="100" value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
-        <label className="mission-priority">Optimise for<select value={priority} onChange={(event) => setPriority(event.target.value)}><option value="balanced">Balanced fit</option><option value="rated">Highest rated</option><option value="value">Lower spend</option></select></label>
+        <label className="mission-budget">Maximum budget <span>₹</span><input aria-label="Maximum budget in rupees" type="number" min="0" max="100000" step="100" value={budget} onChange={(event) => setBudget(event.target.value)} /></label>
         <button className="button button-dark mission-submit" type="submit" disabled={!prompt.trim() || Number(budget) <= 0}>Build my mission <span>↗</span></button>
       </div>
     </form>
@@ -405,9 +404,9 @@ function ShoppingMission({ products, onAdd, onProduct }) {
 function ShopPage({ navigate, products, loading, query, activeCategory, filters, setFilters, onProduct, onAdd, wishlist, onWishlist }) {
   const currentCategory = categoryBySlug(categorySlug(activeCategory));
   return <section className="catalogue-page"><div className="catalogue-header"><div><span className="eyebrow eyebrow-dark">{activeCategory === "All" ? "THE COLLECTION" : `CATEGORY / ${activeCategory.toUpperCase()}`}</span><h1>{query ? <>Results for <em>“{query}”</em></> : activeCategory === "All" ? <>Shop the <em>edit.</em></> : <>{activeCategory}<em>.</em></>}</h1><p>{query ? "A local catalogue search, ranked by relevance and rating." : currentCategory?.note || "Everyday essentials, selected with care."}</p></div><button className="button button-outline" onClick={() => navigate("/research")}>How picks are made <span>↗</span></button></div>
-    <div className="catalogue-controls"><div className="filter-label"><span>FILTER BY</span><button className="filter-reset" onClick={() => setFilters({ price: "all", rating: "all", availability: "all", sort: "featured" })}>Reset</button></div><div className="filter-group"><select value={filters.price} onChange={(event) => setFilters({ ...filters, price: event.target.value })}><option value="all">Price: any</option><option value="under-1500">Under ₹1,500</option><option value="1500-3000">₹1,500–₹3,000</option><option value="over-3000">Over ₹3,000</option></select><select value={filters.rating} onChange={(event) => setFilters({ ...filters, rating: event.target.value })}><option value="all">Rating: any</option><option value="4-plus">4.0+ stars</option><option value="4.5-plus">4.5+ stars</option></select><select value={filters.availability} onChange={(event) => setFilters({ ...filters, availability: event.target.value })}><option value="all">Availability: any</option><option value="in-stock">In stock</option><option value="low-stock">Low stock</option></select><select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value })}><option value="featured">Sort: featured</option><option value="relevance">Sort: relevance</option><option value="popular">Sort: popularity</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="rating">Top rated</option></select></div></div>
+    <div className="catalogue-controls"><div className="filter-label"><span>FILTER BY</span><button className="filter-reset" onClick={() => setFilters({ price: "all", rating: "all", availability: "all", sort: "featured", maxPrice: null })}>Reset</button></div><div className="filter-group"><select value={filters.price} onChange={(event) => setFilters({ ...filters, price: event.target.value, maxPrice: null })}><option value="all">Price: any</option><option value="under-1500">Under ₹1,500</option><option value="1500-3000">₹1,500–₹3,000</option><option value="over-3000">Over ₹3,000</option></select><select value={filters.rating} onChange={(event) => setFilters({ ...filters, rating: event.target.value })}><option value="all">Rating: any</option><option value="4-plus">4.0+ stars</option><option value="4.5-plus">4.5+ stars</option></select><select value={filters.availability} onChange={(event) => setFilters({ ...filters, availability: event.target.value })}><option value="all">Availability: any</option><option value="in-stock">In stock</option><option value="low-stock">Low stock</option></select><select value={filters.sort} onChange={(event) => setFilters({ ...filters, sort: event.target.value })}><option value="featured">Sort: featured</option><option value="relevance">Sort: relevance</option><option value="popular">Sort: popularity</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="rating">Top rated</option></select></div></div>
     <div className="category-pills">{categories.map((category) => <button key={category.slug} className={(activeCategory === category.name || (category.name === "All" && activeCategory === "All")) ? "selected" : ""} onClick={() => navigate(category.slug === "all" ? "/shop" : `/category/${category.slug}`)}>{category.name}</button>)}</div>
-    {loading ? <LoadingGrid /> : products.length ? <div className="product-grid product-grid-four">{products.map((product) => <ProductCard key={product.id} product={product} onProduct={onProduct} onAdd={onAdd} onWishlist={onWishlist} saved={wishlist.includes(product.id)} />)}</div> : <EmptyState title="No products matched that edit." text="Try a broader category or reset the filters." action="Reset filters" onAction={() => setFilters({ price: "all", rating: "all", availability: "all", sort: "featured" })} />}
+    {loading ? <LoadingGrid /> : products.length ? <div className="product-grid product-grid-four">{products.map((product) => <ProductCard key={product.id} product={product} onProduct={onProduct} onAdd={onAdd} onWishlist={onWishlist} saved={wishlist.includes(product.id)} />)}</div> : <EmptyState title="No products matched that edit." text="Try a broader category or reset the filters." action="Reset filters" onAction={() => setFilters({ price: "all", rating: "all", availability: "all", sort: "featured", maxPrice: null })} />}
     <div className="catalogue-footnote"><span className="status-dot"></span> Showing local demo data · ready for a future API swap</div>
   </section>;
 }
